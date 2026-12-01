@@ -1,3 +1,4 @@
+const { summarize } = require("../utils/syncSummary");
 const valoracionService = require("../services/t05_valoracion_ruleta_service");
 const { StatusMessage } = require("../utils/statusMessage");
 const { StatusCodes, ReasonPhrases } = require("http-status-codes");
@@ -20,6 +21,24 @@ const getLikesByMenu = async (req, res) => {
 
 const saveOrUpdValoracionMenu = async (req, res) => {
   try {
+    // Sincronización por lotes: la app envía TODAS las valoraciones en un arreglo
+    if (Array.isArray(req.body)) {
+      const results = [];
+      for (const item of req.body) {
+        try {
+          const total = await valoracionService.saveOrUpdateValoracion(item);
+          results.push({ iduser: item.iduser, idmenu: item.idmenu, totalLikes: total });
+        } catch (innerError) {
+          results.push({ error: innerError.message, data: item });
+        }
+      }
+      return res.status(StatusCodes.OK).json({
+        status: ReasonPhrases.OK,
+        message: StatusMessage.SUCCESS,
+        data: { results, summary: summarize(results) },
+      });
+    }
+
     const totalLikes = await valoracionService.saveOrUpdateValoracion(req.body);
     const { idmenu } = req.body;
 

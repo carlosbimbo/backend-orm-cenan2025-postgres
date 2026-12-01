@@ -1,5 +1,6 @@
 /** @format */
 
+const { summarize } = require("../utils/syncSummary");
 const t05regiseventService = require("../services/t05_registro_eventos_service");
 const { StatusMessage } = require("../utils/statusMessage");
 const { StatusCodes, ReasonPhrases } = require("http-status-codes");
@@ -99,7 +100,7 @@ const saveOrupdEventUserSync = async (req, res) => {
   //res.status(201).json(createdEventUser);
   return res
       .status(StatusCodes.OK)
-      .json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS, data: { createdEventUser } });
+      .json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS, data: { createdEventUser, summary: summarize(createdEventUser) } });
   
   } catch (error) {
   console.log(error);

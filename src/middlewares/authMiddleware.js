@@ -11,9 +11,6 @@ exports.verifyToken = async (req, res, next) => {
   	/* 	#swagger.tags = ['AUTH']
         #swagger.description = 'Endpoint to signin a specific user' */
   const token = req.headers.authorization;
-  console.log('mira este tokenn');
-  console.log(token);
-  
   if (token == null || token == undefined || token == "") {
     return res.status(401).json({ error: StatusMessage.UNAUTHORIZED });
   }
@@ -22,7 +19,6 @@ exports.verifyToken = async (req, res, next) => {
 
   if (authorizationArray.length == 2 && authorizationArray[0] == "Bearer") {
     const result = await verifyBearerToken(authorizationArray[1], req);
-    console.log(result);
 
     if (result == StatusMessage.UNAUTHORIZED) {
       return res.status(401).json({ error: StatusMessage.UNAUTHORIZED });
@@ -51,13 +47,14 @@ const verifyBearerToken = async (token, req) => {
     return StatusMessage.UNAUTHORIZED;
   }
 
-  await jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) {
-      return StatusMessage.UNAUTHORIZED;
-    }
-    req.userid = decoded.userid;                  
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.userid = decoded.userid;
     req.accessToken = token;
-  });
+  } catch (err) {
+    // Token vencido (dura 1 h) o inválido: la app lo renueva automáticamente con 401
+    return StatusMessage.UNAUTHORIZED;
+  }
 
   return StatusMessage.SUCCESS;
 };
@@ -65,10 +62,8 @@ const verifyBearerToken = async (token, req) => {
 /** Middleware to check if a user is authenticated */
 exports.isAuthenticated = async (req, res, next) => {
   try {
-    console.log('Es isAuthenticated mira esto JIJI');
     //console.log(req);
 
-    console.log('mIRA isAuthenticated ES VALOR JUJUJU : ' + req.userid);
 
     //const user = await User.findById(req.userId);
     const user = await userService.findUserById(req.userid);    

@@ -16,6 +16,12 @@ function sanitizeEmptyValues(data) {
     }
   });
 
+  // La app usa camelCase en destinationUri; el modelo/columna del servidor es minúscula (si no, se perdía en silencio)
+  if (cleanData.destinationUri !== undefined && cleanData.destinationuri === undefined) {
+    cleanData.destinationuri = cleanData.destinationUri;
+  }
+  delete cleanData.destinationUri;
+
   return cleanData;
 }
 

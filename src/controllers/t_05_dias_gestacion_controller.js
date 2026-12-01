@@ -1,5 +1,6 @@
 /** @format */
 
+const { summarize } = require("../utils/syncSummary");
 const t05diasgestacionService = require("../services/t_05_dias_gestacion_service");
 const { StatusMessage } = require("../utils/statusMessage");
 const { StatusCodes, ReasonPhrases } = require("http-status-codes");
@@ -105,7 +106,7 @@ const saveOrUpdT05diasGestacionSync = async (req, res) => {
     return res.status(StatusCodes.OK).json({
       status: ReasonPhrases.OK,
       message: StatusMessage.SUCCESS,
-      data: { syncResult },
+      data: { syncResult, summary: summarize(syncResult) },
     });
   } catch (error) {
     console.error(error);

@@ -1,5 +1,6 @@
 /** @format */
 
+const { summarize } = require("../utils/syncSummary");
 const t05AgendaGestacionalService = require("../services/t_05_agenda_gestacional_service");
 const { StatusMessage } = require("../utils/statusMessage");
 const { StatusCodes, ReasonPhrases } = require("http-status-codes");
@@ -106,7 +107,7 @@ const saveOrUpdAgendaGestacionalSync = async (req, res) => {
     return res.status(StatusCodes.OK).json({
       status: ReasonPhrases.OK,
       message: StatusMessage.SUCCESS,
-      data: { results },
+      data: { results, summary: summarize(results) },
     });
   } catch (error) {
     console.error("🔴 Error en saveOrUpdAgendaGestacionalSync:", error.message);

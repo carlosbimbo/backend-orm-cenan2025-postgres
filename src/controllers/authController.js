@@ -1,4 +1,5 @@
 /** @format */
+const { summarize } = require("../utils/syncSummary");
 const usuarioService = require("../services/user.service");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -147,7 +148,7 @@ try {
  //res.status(201).json(createdUser);
  return res
 		   .status(StatusCodes.OK)
-		   .json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS, data: { createdUser } });
+		   .json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS, data: { createdUser, summary: summarize(createdUser) } });
 
 } catch (error) {
  console.log(error);

@@ -16,7 +16,9 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => {
     /*const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
     cb(null, unique + path.extname(file.originalname));*/
-    cb(null, file.originalname);
+    // Solo el nombre (sin carpetas). Las fotos de perfil se guardan aquí como profile_<idUsuario>.<ext>,
+    // junto a las fotos de suplementos, para identificarlas fácilmente en el servidor.
+    cb(null, path.basename(file.originalname));
   },
 });
 

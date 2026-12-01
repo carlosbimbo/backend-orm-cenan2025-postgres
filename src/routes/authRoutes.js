@@ -16,6 +16,7 @@ const fotosCtrl = require("../controllers/fotos.controller");
 const alarmCtrl = require("../controllers/alarm.controller");
 const t05regisHemoglobinaController = require("../controllers/t_05_registro_hemoglobina_controller");
 const t05valoracionController = require("../controllers/t05_valoracion_ruleta_controller");
+const syncStatusCtrl = require("../controllers/syncStatus.controller");
 
 const router = express.Router();
 
@@ -75,6 +76,8 @@ router.post("/newregishemo", authMiddleware.verifyToken, t05regisHemoglobinaCont
 router.post("/updregishemo", authMiddleware.verifyToken, t05regisHemoglobinaController.udpT05regishemoglo);
 router.post("/saveregishemo", authMiddleware.verifyToken, t05regisHemoglobinaController.saveOrUpdateT05regisHemo);
 router.post("/syncallregishemo", authMiddleware.verifyToken, t05regisHemoglobinaController.saveOrupdRegisHemoSync);
+router.post("/syncstatus", authMiddleware.verifyToken, syncStatusCtrl.getSyncStatus);
+router.post("/delregishemo", authMiddleware.verifyToken, t05regisHemoglobinaController.delT05regisHemo);
 /*fin for registro de Hemoglo*/
 
 /* for valoracion menu ruleta */

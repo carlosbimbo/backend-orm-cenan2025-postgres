@@ -1,5 +1,6 @@
 /** @format */
 
+const { summarize } = require("../utils/syncSummary");
 const t05regishemoService = require("../services/t_05_registro_hemoglobina_service");
 const { StatusMessage } = require("../utils/statusMessage");
 const { StatusCodes, ReasonPhrases } = require("http-status-codes");
@@ -99,7 +100,7 @@ const saveOrupdRegisHemoSync = async (req, res) => {
   //res.status(201).json(createdRegisHemo);
   return res
       .status(StatusCodes.OK)
-      .json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS, data: { createdRegisHemo } });
+      .json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS, data: { createdRegisHemo, summary: summarize(createdRegisHemo) } });
   
   } catch (error) {
   console.log(error);
@@ -108,4 +109,25 @@ const saveOrupdRegisHemoSync = async (req, res) => {
   
   };
 
-module.exports = { getT05regishemoglo,saveOrUpdateT05regisHemo,udpT05regishemoglo,createT05regishemoglo,saveOrupdRegisHemoSync };
+/**
+ * Borra en el servidor un registro de hemoglobina que la gestante eliminó en su celular.
+ * Solo puede borrar registros propios (el iduser debe coincidir con el del token).
+ */
+const delT05regisHemo = async (req, res) => {
+  try {
+    const { idh, iduser } = req.body || {};
+    if (idh == null || !iduser) {
+      return res.status(400).json({ error: "idh e iduser son obligatorios" });
+    }
+    if (req.userid && String(req.userid) !== String(iduser)) {
+      return res.status(403).json({ error: "No autorizado" });
+    }
+    await t05regishemoService.deleteT05regisHemo(idh, iduser);
+    return res.status(StatusCodes.OK).json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ error: StatusMessage.INTERNAL_SERVER_ERROR });
+  }
+};
+
+module.exports = { delT05regisHemo, getT05regishemoglo,saveOrUpdateT05regisHemo,udpT05regishemoglo,createT05regishemoglo,saveOrupdRegisHemoSync };

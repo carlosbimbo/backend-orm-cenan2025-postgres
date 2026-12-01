@@ -1,5 +1,6 @@
 /** @format */
 
+const { summarize } = require("../utils/syncSummary");
 const t05etapagestaService = require("../services/t05_etapagesta_service");
 const { StatusMessage } = require("../utils/statusMessage");
 const { StatusCodes, ReasonPhrases } = require("http-status-codes");
@@ -100,7 +101,7 @@ const saveOrupdT05etapagestaArray = async (req, res) => {
   //res.status(201).json(createdGesta);
   return res
       .status(StatusCodes.OK)
-      .json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS, data: { createdGesta } });
+      .json({ status: ReasonPhrases.OK, message: StatusMessage.SUCCESS, data: { createdGesta, summary: summarize(createdGesta) } });
   
   } catch (error) {
   console.log(error);

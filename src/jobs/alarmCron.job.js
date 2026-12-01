@@ -1,6 +1,14 @@
 // alarmCron.job.js
 const cron = require("node-cron");
 const { processAlarms } = require("../services/alarm.service");
+const policy = require("../config/alarmPolicy");
+const alarmTimes = require("../config/alarmTimes");
+const { validateAlarmTimes } = require("../config/alarmTimesCheck");
+
+// Al iniciar: verifica que horarios, mensajes y canales de alarmTimes.js estén bien formados (no los modifica)
+const check = validateAlarmTimes(alarmTimes);
+if (check.ok) console.log(`✔ alarmTimes.js correcto (${alarmTimes.length} recordatorios)`);
+else console.error("❌ alarmTimes.js tiene problemas:\n - " + check.problems.join("\n - "));
 
 console.log("⏱ Alarm Cron inicializado");
 
@@ -8,7 +16,7 @@ console.log("⏱ Alarm Cron inicializado");
 let isRunning = false;
 
 cron.schedule(
-  "*/2 * * * *", // Cada 2 minutos (recomendado para producción)
+  policy.CRON_EXPR, // Por omisión cada minuto (antes cada 2); se puede cambiar con la variable ALARM_CRON
   async () => {
     // Evitar ejecución simultánea
     if (isRunning) {

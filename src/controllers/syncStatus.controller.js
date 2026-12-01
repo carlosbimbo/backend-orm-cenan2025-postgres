@@ -45,7 +45,7 @@ const getSyncStatus = async (req, res) => {
     }
 
     // Foto de perfil: el servidor guarda el NOMBRE del archivo en users.profileImage y el archivo en fotoscapture
-    const u = await db.User.findOne({ where: { id: iduser }, attributes: ["profileImage"], raw: true });
+    const u = await db.User.findOne({ where: { id: iduser }, attributes: ["profileImage", "expopushtoken"], raw: true });
     const perfil = u && u.profileImage ? path.basename(String(u.profileImage).split("?")[0].replace(/\\/g, "/")) : "";
     const profileMissing = !!perfil && !fs.existsSync(path.join(FOTOS_DIR, perfil));
 
@@ -55,6 +55,11 @@ const getSyncStatus = async (req, res) => {
       data: {
         counts: { etapa, eventos, suplementos: suple, agenda, dias, hemoglobina: hemo, likes },
         photos: { expected: nombres.length, missing: missing.length, profileMissing, needUpload },
+        // Para que lleguen las notificaciones, users.expopushtoken del servidor debe ser el del celular actual
+        token: {
+          serverHasToken: !!(u && u.expopushtoken),
+          matches: !(req.body && typeof req.body.expopushtoken === "string" && req.body.expopushtoken) || (u && u.expopushtoken) === req.body.expopushtoken,
+        },
       },
     });
   } catch (error) {

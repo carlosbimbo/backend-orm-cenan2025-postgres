@@ -23,6 +23,7 @@ const router = express.Router();
 router.post("/signup", authController.signup);
 router.post("/signin", authController.signin);
 router.post("/alarmsgesta", alarmCtrl.runAlarmManually);
+router.post("/alarm-ack", authMiddleware.verifyToken, alarmCtrl.ackAlarm);
 
 router.get("/fotos-usuario/:username", fotosCtrl.getFotosPorUsuario);
 

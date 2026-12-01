@@ -224,15 +224,29 @@ async function ackAlarms(userId, items) {
     const idalar = Number(it && it.idalar);
     if (!Number.isInteger(idalar)) continue;
     const fecha = it.fecha && /^\d{4}-\d{2}-\d{2}$/.test(String(it.fecha)) ? String(it.fecha) : today;
-    const row = await db.AlarmExecution.findOne({ where: { user_id: userId, idalar, fecha } });
-    if (!row) continue;
-    const st = parseExecState(row);
+    const mine = await db.AlarmExecution.findOne({ where: { user_id: userId, idalar, fecha } });
+    if (!mine) continue;
+    // La notificación llega al DISPOSITIVO (token), no a una persona: si en el mismo celular hay varias cuentas,
+    // todas las filas enviadas a ese token (mismo idalar y fecha) quedan confirmadas.
+    let rows = [mine];
+    if (mine.expopushtoken) {
+      rows = await db.AlarmExecution.findAll({ where: { expopushtoken: mine.expopushtoken, idalar, fecha } });
+      if (!rows.some((r) => r.id === mine.id)) rows.push(mine);
+    }
     const via = ["recv", "tray", "tap"].includes(it.via) ? it.via : "app";
-    // Ya confirmada: solo se mejora si ahora la usuaria TOCÓ la notificación (la evidencia más fuerte)
-    if (st.ack && !(via === "tap" && st.via !== "tap")) continue;
-    await row.update({ respu_expo: patchRespu(row.respu_expo, { ack: ackAt, via, rcpt: st.rcpt === "pending" ? "ok" : st.rcpt || "ok" }) });
-    await markEstado({ ids: [row.id], estado: "confirmada_app", confirmada: true, via });
-    updated += 1;
+    const ids = [];
+    for (const row of rows) {
+      const st = parseExecState(row);
+      // Ya confirmada: solo se mejora si ahora la usuaria TOCÓ la notificación (la evidencia más fuerte)
+      if (st.ack && !(via === "tap" && st.via !== "tap")) continue;
+      await row.update({ respu_expo: patchRespu(row.respu_expo, { ack: ackAt, via, rcpt: st.rcpt === "pending" ? "ok" : st.rcpt || "ok" }) });
+      ids.push(row.id);
+    }
+    if (ids.length) {
+      await markEstado({ ids, estado: "confirmada_app", confirmada: true, via });
+      updated += ids.length;
+      console.log(`✅ Confirmación de la app: alarma ${idalar} (${fecha}) vía ${via} → ${ids.length} registro(s)`);
+    }
   }
   return updated;
 }

@@ -449,14 +449,17 @@ const getUserDataByEmail = async (email) => {
       ),
     /*const user = await db.User.findOne({
       where: { username },*/
+      // separate: true (igual que getUserDataByUsername): consultas separadas en vez de un JOIN gigante. El JOIN fallaba con
+      // "operator does not exist: uuid = text" (t_05_valoracion_ruleta_menu.iduser es texto y users.id es uuid) y además
+      // multiplicaba las filas (eventos x suplementos x hemoglobinas...).
       include: [
-        { model: db.T05_etapagesta, as: "etapasGestacionales", required: false },
-        { model: db.T05_regisevent, as: "registroEventos", required: false },
-        { model: db.T05_suplement, as: "registroSuplementos", required: false },
-        { model: db.T05_agenda_gestacional, as: "agendaGestacional", required: false },
-        { model: db.T05_dias_gestacion, as: "diasGestacion", required: false },
-        { model: db.T05_regishemoglo, as: "registroHemoglo", required: false },
-        { model: db.T05_valoracionmenu, as: "valoracionMenu", required: false },
+        { model: db.T05_etapagesta, as: "etapasGestacionales", required: false, separate: true },
+        { model: db.T05_regisevent, as: "registroEventos", required: false, separate: true },
+        { model: db.T05_suplement, as: "registroSuplementos", required: false, separate: true },
+        { model: db.T05_agenda_gestacional, as: "agendaGestacional", required: false, separate: true },
+        { model: db.T05_dias_gestacion, as: "diasGestacion", required: false, separate: true },
+        { model: db.T05_regishemoglo, as: "registroHemoglo", required: false, separate: true },
+        { model: db.T05_valoracionmenu, as: "valoracionMenu", required: false, separate: true },
       ],
     });
 

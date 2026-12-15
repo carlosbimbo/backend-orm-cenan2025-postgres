@@ -89,6 +89,26 @@ function model(sequelize) {
       type: DataTypes.STRING(10),
       allowNull: true,
     },
+    // ---- Registro ampliado de la gestante (todas aceptan NULL: las usuarias anteriores quedan sin estos datos) ----
+    nrotelef: { type: DataTypes.STRING(100), allowNull: true },
+    fecnaci: { type: DataTypes.STRING(10), allowNull: true },
+    nivelestudio: { type: DataTypes.INTEGER, allowNull: true },
+    trabaja: { type: DataTypes.INTEGER, allowNull: true },
+    ccdd: { type: DataTypes.STRING(2), allowNull: true },
+    ccpp: { type: DataTypes.STRING(2), allowNull: true },
+    ccdi: { type: DataTypes.STRING(2), allowNull: true },
+    anexo: { type: DataTypes.STRING(100), allowNull: true },
+    direcuser: { type: DataTypes.STRING(500), allowNull: true },
+    donde_vive: { type: DataTypes.INTEGER, allowNull: true },
+    nombre_eess: { type: DataTypes.STRING(100), allowNull: true },
+    nro_emba: { type: DataTypes.INTEGER, allowNull: true },
+    nro_hijovivos: { type: DataTypes.INTEGER, allowNull: true },
+    emba_deseado: { type: DataTypes.INTEGER, allowNull: true },
+    tiene_pareja: { type: DataTypes.INTEGER, allowNull: true },
+    nrosem_primer_controlgesta: { type: DataTypes.INTEGER, allowNull: true },
+    descrip_suple: { type: DataTypes.STRING(200), allowNull: true },
+    compro_suple: { type: DataTypes.INTEGER, allowNull: true },
+    nomb_suple_compro: { type: DataTypes.STRING(100), allowNull: true },
   };
 
   const options = {

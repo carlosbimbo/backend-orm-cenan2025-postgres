@@ -63,8 +63,12 @@ db.AlarmExecution.belongsTo(db.User, {
   as: "usuario",
 });
 
-sequelize
-  .sync({ alter: false })
+// Columnas nuevas de users (registro ampliado). Solo AGREGA (IF NOT EXISTS), nunca borra ni modifica datos. Si ya se ejecutó
+// sql/users_registro_ampliado.sql no hace nada. Si la tabla aún no existe, sync() la crea con el modelo (que ya las incluye).
+const ensureUsersColumns = require("./usersColumns");
+
+ensureUsersColumns(sequelize)
+  .then(() => sequelize.sync({ alter: false }))
   .then(() => console.log("✅ Modelos sincronizados con la base de datos"))
   .catch((err) => console.error("❌ Error al sincronizar modelos:", err));
 

@@ -59,6 +59,12 @@ const createUser = async (data) => {
 
 const updateUser = async (data) => {
   const cleanData = sanitizeEmptyValues(data);  
+  // Un celular que aún no tiene token (NULL) NO debe borrar el token que el servidor ya tiene: las notificaciones dejarían de llegar
+  if (cleanData.expopushtoken === null || cleanData.expopushtoken === undefined) delete cleanData.expopushtoken;
+  // Registro ampliado: una versión anterior de la app (que no envía estos campos) no debe borrar lo ya registrado
+  for (const [col] of require("../config/usersColumns").COLUMNS) {
+    if (cleanData[col] === null || cleanData[col] === undefined) delete cleanData[col];
+  }
   const { id } = cleanData;
   if (!id) {
     throw new Error("El campo 'id' es obligatorio para actualizar un usuario");

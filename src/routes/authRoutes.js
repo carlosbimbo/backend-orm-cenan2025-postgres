@@ -17,6 +17,7 @@ const alarmCtrl = require("../controllers/alarm.controller");
 const t05regisHemoglobinaController = require("../controllers/t_05_registro_hemoglobina_controller");
 const t05valoracionController = require("../controllers/t05_valoracion_ruleta_controller");
 const syncStatusCtrl = require("../controllers/syncStatus.controller");
+const catalogCtrl = require("../controllers/catalog.controller");
 
 const router = express.Router();
 
@@ -87,6 +88,10 @@ router.post("/savelikemenu", authMiddleware.verifyToken, t05valoracionController
 /* fin for valoracion menu ruleta */
 
 router.post("/recover-password", authController.recoverPassword);
+
+/* catálogos de contenido (videos, consejos, recetas): solo lectura, sin sesión; la app los mantiene actualizados en su SQLite */
+router.get("/catalogos/versiones", catalogCtrl.getVersiones);
+router.get("/catalogos/:tabla", catalogCtrl.getCatalogo);
 
 router.get("/profile", authMiddleware.verifyToken, (req, res) => {
   	/*#swagger.tags = ['AUTH']
